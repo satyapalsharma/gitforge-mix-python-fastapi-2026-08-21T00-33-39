@@ -17,3 +17,16 @@ class Team(Base):
     updated_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc), nullable=False)
 
     creator: Mapped[User] = relationship(lazy="selectin")
+
+
+class TeamMembership(Base):
+    __tablename__ = "team_memberships"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    team_id: Mapped[int] = mapped_column(ForeignKey("teams.id"), nullable=False)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+    role: Mapped[str] = mapped_column(String(50), nullable=False, default="member")
+    created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    team: Mapped[Team] = relationship(lazy="selectin")
+    user: Mapped[User] = relationship(lazy="selectin")
