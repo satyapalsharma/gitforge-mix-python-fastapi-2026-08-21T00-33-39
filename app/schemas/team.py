@@ -23,3 +23,12 @@ class TeamRead(TeamBase):
     updated_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class MemberResponse(BaseModel):
+    user_id: int
+    username: str
+    email: str
+    role: str
+
+    model_config = {"from_attributes": True}
