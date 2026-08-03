@@ -1,11 +1,13 @@
 from datetime import datetime
 from pydantic import BaseModel, EmailStr
 
+from app.models.user import Role
+
 
 class UserBase(BaseModel):
     email: EmailStr
     full_name: str
-    role: str = "member"
+    role: Role = Role.viewer
     is_active: bool = True
 
 
@@ -16,7 +18,7 @@ class UserCreate(UserBase):
 class UserUpdate(BaseModel):
     email: EmailStr | None = None
     full_name: str | None = None
-    role: str | None = None
+    role: Role | None = None
     is_active: bool | None = None
 
 
