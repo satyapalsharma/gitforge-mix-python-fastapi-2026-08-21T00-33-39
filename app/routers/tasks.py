@@ -2,10 +2,10 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import get_current_user
-from app.core.errors import NotFoundError
+from app.core.errors import ForbiddenError, NotFoundError
 from app.db.session import get_session
 from app.models.user import User
-from app.schemas.task import TaskCreate, TaskRead, TaskUpdate
+from app.schemas.task import StatusUpdate, TaskCreate, TaskRead, TaskUpdate
 from app.services.task import TaskService
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
@@ -43,6 +43,20 @@ async def update_task(
 ) -> TaskRead:
     service = TaskService(session)
     task = await service.update(task_id, payload)
+    if not task:
+        raise NotFoundError("Task not found")
+    return task
+
+
+@router.patch("/{task_id}/status", response_model=TaskRead)
+async def update_task_status(
+    task_id: int,
+    status_update: StatusUpdate,
+    session: AsyncSession = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+) -> TaskRead:
+    service = TaskService(session)
+    task = await service.update_status(task_id, status_update.status.value, current_user.id)
     if not task:
         raise NotFoundError("Task not found")
     return task
