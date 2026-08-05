@@ -27,6 +27,10 @@ class TaskUpdate(BaseModel):
     story_points: int | None = None
 
 
+class AssigneeUpdate(BaseModel):
+    assignee_id: int
+
+
 class TaskRead(TaskBase):
     id: int
     created_by: int
