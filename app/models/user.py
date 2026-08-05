@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from sqlalchemy import String, Boolean
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 
@@ -15,3 +15,5 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(50), nullable=False, default="member")
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    team_memberships: Mapped[list["TeamMember"]] = relationship(back_populates="user", lazy="selectin")

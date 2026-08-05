@@ -16,4 +16,5 @@ class Team(Base):
     created_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc), nullable=False)
 
-    creator: Mapped[User] = relationship(lazy="selectin")
+    creator: Mapped[User] = relationship(foreign_keys=[created_by], lazy="selectin")
+    members: Mapped[list["TeamMember"]] = relationship(back_populates="team", lazy="selectin")
