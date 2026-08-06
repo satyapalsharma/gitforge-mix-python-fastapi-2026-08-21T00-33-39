@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.logger import log_event
 from app.models.task import Task
+from app.models.team_member import TeamMember
 from app.schemas.task import TaskCreate, TaskRead, TaskUpdate
 
 
@@ -47,6 +48,30 @@ class TaskService:
         log_event("task_updated", task_id=task.id)
         return TaskRead.model_validate(task)
 
+    async def update_assignee(
+        self, task_id: int, assignee_id: int
+    ) -> tuple[TaskRead | None, str | None]:
+        task = await self.get(task_id)
+        if not task:
+            return None, "Task not found"
+
+        member_result = await self.session.execute(
+            select(TeamMember).where(
+                TeamMember.team_id == task.team_id,
+                TeamMember.user_id == assignee_id,
+            )
+        )
+        if not member_result.scalar_one_or_none():
+            return None, "Assignee is not a member of the team"
+
+        task.assignee_id = assignee_id
+        await self.session.commit()
+        await self.session.refresh(task)
+        log_event(
+            "task_assignee_updated", task_id=task.id, assignee_id=assignee_id
+        )
+        return TaskRead.model_validate(task), None
+
     async def delete(self, task_id: int) -> bool:
         task = await self.get(task_id)
         if not task:
@@ -55,3 +80,13 @@ class TaskService:
         await self.session.commit()
         log_event("task_deleted", task_id=task_id)
         return True
+
+    async def is_team_admin(self, team_id: int, user_id: int) -> bool:
+        result = await self.session.execute(
+            select(TeamMember).where(
+                TeamMember.team_id == team_id,
+                TeamMember.user_id == user_id,
+                TeamMember.role == "admin",
+            )
+        )
+        return result.scalar_one_or_none() is not None
