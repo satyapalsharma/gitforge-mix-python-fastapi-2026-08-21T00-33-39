@@ -2,19 +2,10 @@ from datetime import datetime
 from pydantic import BaseModel
 
 
-class TaskBase(BaseModel):
-    team_id: int
-    sprint_id: int | None = None
+class TaskCreate(BaseModel):
     title: str
     description: str | None = None
-    status: str = "todo"
-    priority: str = "medium"
     assignee_id: int | None = None
-    story_points: int | None = None
-
-
-class TaskCreate(TaskBase):
-    pass
 
 
 class TaskUpdate(BaseModel):
@@ -27,9 +18,16 @@ class TaskUpdate(BaseModel):
     story_points: int | None = None
 
 
-class TaskRead(TaskBase):
+class TaskResponse(BaseModel):
     id: int
+    team_id: int
+    title: str
+    description: str | None = None
+    status: str
+    priority: str
+    assignee_id: int | None = None
     created_by: int
+    story_points: int | None = None
     created_at: datetime
     updated_at: datetime
 
