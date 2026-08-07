@@ -34,3 +34,7 @@ class TaskRead(TaskBase):
     updated_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class TaskResponse(TaskRead):
+    pass
