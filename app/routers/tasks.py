@@ -1,11 +1,14 @@
+from typing import List
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.deps import get_current_user
+from app.core.deps import get_current_user, check_team_membership
 from app.core.errors import NotFoundError
 from app.db.session import get_session
+from app.models.team_membership import TeamMembership
 from app.models.user import User
-from app.schemas.task import TaskCreate, TaskRead, TaskUpdate
+from app.schemas.task import TaskCreate, TaskRead, TaskResponse, TaskUpdate
 from app.services.task import TaskService
 
 router = APIRouter(prefix="/tasks", tags=["tasks"])
@@ -32,6 +35,17 @@ async def get_task(
     if not task:
         raise NotFoundError("Task not found")
     return TaskRead.model_validate(task)
+
+
+@router.get("/teams/{team_id}/tasks", response_model=List[TaskResponse])
+async def list_tasks(
+    team_id: int,
+    session: AsyncSession = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+    membership: TeamMembership = Depends(check_team_membership),
+) -> List[TaskResponse]:
+    service = TaskService(session)
+    return await service.list_by_team(team_id)
 
 
 @router.patch("/{task_id}", response_model=TaskRead)
