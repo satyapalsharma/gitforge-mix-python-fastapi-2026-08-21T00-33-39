@@ -24,3 +24,21 @@ class TeamResponse(BaseModel):
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class InviteRequest(BaseModel):
+    email: str
+    role: str = "member"
+
+
+class MemberUpdate(BaseModel):
+    role: str
+
+
+class MemberResponse(BaseModel):
+    user_id: int
+    username: str
+    email: str
+    role: str
+
+    model_config = {"from_attributes": True}
