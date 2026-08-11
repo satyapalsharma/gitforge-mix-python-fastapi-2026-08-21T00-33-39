@@ -4,7 +4,15 @@ from fastapi import HTTPException, status
 
 from app.core.logger import log_event
 from app.models.team import Team, TeamMembership, TeamRole
-from app.schemas.team import TeamCreate, TeamResponse, TeamUpdate
+from app.models.user import User
+from app.schemas.team import (
+    InviteRequest,
+    MemberResponse,
+    MemberUpdate,
+    TeamCreate,
+    TeamResponse,
+    TeamUpdate,
+)
 
 
 class TeamService:
@@ -58,4 +66,100 @@ class TeamService:
         await self.session.delete(team)
         await self.session.commit()
         log_event("team_deleted", team_id=team_id)
+        return True
+
+    async def invite_member(self, team_id: int, email: str, role: str = "member") -> MemberResponse:
+        result = await self.session.execute(select(User).where(User.email == email))
+        user = result.scalar_one_or_none()
+        if not user:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User not found",
+            )
+
+        result = await self.session.execute(
+            select(TeamMembership).where(
+                TeamMembership.team_id == team_id,
+                TeamMembership.user_id == user.id,
+            )
+        )
+        membership = result.scalar_one_or_none()
+
+        if membership:
+            membership.role = TeamRole(role)
+        else:
+            membership = TeamMembership(team_id=team_id, user_id=user.id, role=TeamRole(role))
+            self.session.add(membership)
+
+        await self.session.commit()
+        await self.session.refresh(membership)
+
+        return MemberResponse(
+            user_id=user.id,
+            username=user.full_name,
+            email=user.email,
+            role=membership.role.value,
+        )
+
+    async def list_members(self, team_id: int) -> list[MemberResponse]:
+        result = await self.session.execute(
+            select(TeamMembership).where(TeamMembership.team_id == team_id)
+        )
+        memberships = result.scalars().all()
+
+        members: list[MemberResponse] = []
+        for m in memberships:
+            user = m.user
+            members.append(
+                MemberResponse(
+                    user_id=user.id,
+                    username=user.full_name,
+                    email=user.email,
+                    role=m.role.value,
+                )
+            )
+        return members
+
+    async def update_member_role(self, team_id: int, user_id: int, role: str) -> MemberResponse:
+        result = await self.session.execute(
+            select(TeamMembership).where(
+                TeamMembership.team_id == team_id,
+                TeamMembership.user_id == user_id,
+            )
+        )
+        membership = result.scalar_one_or_none()
+        if not membership:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Member not found",
+            )
+
+        membership.role = TeamRole(role)
+        await self.session.commit()
+        await self.session.refresh(membership)
+
+        user = membership.user
+        return MemberResponse(
+            user_id=user.id,
+            username=user.full_name,
+            email=user.email,
+            role=membership.role.value,
+        )
+
+    async def remove_member(self, team_id: int, user_id: int) -> bool:
+        result = await self.session.execute(
+            select(TeamMembership).where(
+                TeamMembership.team_id == team_id,
+                TeamMembership.user_id == user_id,
+            )
+        )
+        membership = result.scalar_one_or_none()
+        if not membership:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Member not found",
+            )
+
+        await self.session.delete(membership)
+        await self.session.commit()
         return True
