@@ -1,23 +1,29 @@
 from datetime import datetime
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr
+
+from app.models.user import Role
 
 
-class UserCreate(BaseModel):
-    username: str
+class UserBase(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=8)
+    full_name: str
+    role: Role = Role.viewer
+    is_active: bool = True
 
 
-class UserResponse(BaseModel):
+class UserCreate(UserBase):
+    password: str
+
+
+class UserUpdate(BaseModel):
+    email: EmailStr | None = None
+    full_name: str | None = None
+    role: Role | None = None
+    is_active: bool | None = None
+
+
+class UserRead(UserBase):
     id: int
-    username: str
-    email: EmailStr
-    role: str
     created_at: datetime
 
     model_config = {"from_attributes": True}
-
-
-class Token(BaseModel):
-    access_token: str
-    token_type: str
