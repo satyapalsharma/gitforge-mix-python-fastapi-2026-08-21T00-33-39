@@ -6,6 +6,7 @@ from sqlalchemy.orm import DeclarativeBase
 
 from app.config import settings
 from app.routers import auth, sprints, tasks, teams
+from app.routers.tasks import team_tasks_router
 
 
 class Base(DeclarativeBase):
@@ -29,8 +30,9 @@ app.include_router(auth.router, prefix=settings.API_V1_PREFIX)
 app.include_router(teams.router, prefix=settings.API_V1_PREFIX)
 app.include_router(sprints.router, prefix=settings.API_V1_PREFIX)
 app.include_router(tasks.router, prefix=settings.API_V1_PREFIX)
+app.include_router(team_tasks_router, prefix=settings.API_V1_PREFIX)
 
 
 @app.get("/", tags=["health"])
-async def root():
+async def root() -> dict[str, str]:
     return {"status": "ok"}
