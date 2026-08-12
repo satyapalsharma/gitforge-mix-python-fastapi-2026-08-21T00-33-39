@@ -1,5 +1,5 @@
 from datetime import datetime
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class TeamBase(BaseModel):
@@ -8,7 +8,7 @@ class TeamBase(BaseModel):
 
 
 class TeamCreate(TeamBase):
-    pass
+    name: str = Field(..., min_length=1)
 
 
 class TeamUpdate(BaseModel):
@@ -16,10 +16,29 @@ class TeamUpdate(BaseModel):
     description: str | None = None
 
 
-class TeamRead(TeamBase):
+class TeamResponse(BaseModel):
     id: int
+    name: str
+    description: str | None
     created_by: int
     created_at: datetime
-    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class InviteRequest(BaseModel):
+    email: str
+    role: str = "member"
+
+
+class MemberUpdate(BaseModel):
+    role: str
+
+
+class MemberResponse(BaseModel):
+    user_id: int
+    username: str
+    email: str
+    role: str
 
     model_config = {"from_attributes": True}
