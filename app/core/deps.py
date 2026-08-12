@@ -3,7 +3,6 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
@@ -11,7 +10,7 @@ from app.config import settings
 from app.core.errors import UnauthorizedError
 from app.core.security import decode_access_token
 from app.db.session import get_session
-from app.models.team import TeamMembership, TeamRole
+from app.models.team import TeamMembership
 from app.models.user import User
 
 
@@ -41,27 +40,6 @@ async def get_current_user(
     return user
 
 
-async def check_team_admin(
-    team_id: int,
-    session: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_user),
-) -> bool:
-    result = await session.execute(
-        select(TeamMembership).where(
-            TeamMembership.team_id == team_id,
-            TeamMembership.user_id == current_user.id,
-            TeamMembership.role == TeamRole.admin,
-        )
-    )
-    membership = result.scalar_one_or_none()
-    if not membership:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You are not an admin of this team",
-        )
-    return True
-
-
 async def check_team_membership(
     team_id: int,
     session: AsyncSession = Depends(get_session),
@@ -74,9 +52,6 @@ async def check_team_membership(
         )
     )
     membership = result.scalar_one_or_none()
-    if not membership:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You are not a member of this team",
-        )
+    if membership is None:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a team member")
     return membership

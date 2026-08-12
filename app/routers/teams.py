@@ -1,13 +1,16 @@
+from typing import List
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
-from app.core.deps import get_current_user
+from app.core.deps import get_current_user, check_team_membership
 from app.core.errors import NotFoundError
 from app.db.session import get_session
-from app.models.team import Team, TeamMembership
+from app.models.team import TeamMembership
 from app.models.user import User
-from app.schemas.team import TeamCreate, TeamRead, TeamUpdate, TeamWithRoleResponse
+from app.schemas.team import MemberResponse, TeamCreate, TeamRead, TeamUpdate
 from app.services.team import TeamService
 
 router = APIRouter(prefix="/teams", tags=["teams"])
@@ -23,26 +26,13 @@ async def create_team(
     return await service.create(payload, created_by=current_user.id)
 
 
-@router.get("/", response_model=list[TeamWithRoleResponse])
-async def list_current_user_teams(
+@router.get("/", response_model=list[TeamRead])
+async def list_teams(
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user),
-) -> list[TeamWithRoleResponse]:
-    result = await session.execute(
-        select(Team, TeamMembership)
-        .join(TeamMembership, Team.id == TeamMembership.team_id)
-        .where(TeamMembership.user_id == current_user.id)
-    )
-    rows = result.all()
-    return [
-        TeamWithRoleResponse(
-            id=team.id,
-            name=team.name,
-            description=team.description,
-            user_role=membership.role,
-        )
-        for team, membership in rows
-    ]
+) -> list[TeamRead]:
+    service = TeamService(session)
+    return await service.list_all()
 
 
 @router.get("/{team_id}", response_model=TeamRead)
@@ -82,3 +72,27 @@ async def delete_team(
     ok = await service.delete(team_id)
     if not ok:
         raise NotFoundError("Team not found")
+
+
+@router.get("/{team_id}/members", response_model=list[MemberResponse])
+async def list_team_members(
+    team_id: int,
+    session: AsyncSession = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+    membership: TeamMembership = Depends(check_team_membership),
+) -> list[MemberResponse]:
+    result = await session.execute(
+        select(TeamMembership)
+        .where(TeamMembership.team_id == team_id)
+        .options(selectinload(TeamMembership.user))
+    )
+    memberships = result.scalars().all()
+    return [
+        MemberResponse(
+            user_id=m.user.id,
+            username=m.user.full_name,
+            email=m.user.email,
+            role=m.role,
+        )
+        for m in memberships
+    ]
