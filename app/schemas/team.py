@@ -42,3 +42,10 @@ class MemberResponse(BaseModel):
     role: str
 
     model_config = {"from_attributes": True}
+
+
+class TeamWithRoleResponse(TeamBase):
+    id: int
+    user_role: str
+
+    model_config = {"from_attributes": True}

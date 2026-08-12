@@ -5,60 +5,66 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.deps import get_current_user
 from app.core.errors import NotFoundError
 from app.db.session import get_session
-from app.models.team import TeamMembership, TeamRole
+from app.models.team import Team, TeamMembership
 from app.models.user import User
-from app.schemas.team import (
-    InviteRequest,
-    MemberResponse,
-    MemberUpdate,
-    TeamCreate,
-    TeamResponse,
-    TeamUpdate,
-)
+from app.schemas.team import TeamCreate, TeamRead, TeamUpdate, TeamWithRoleResponse
 from app.services.team import TeamService
 
 router = APIRouter(prefix="/teams", tags=["teams"])
 
 
-@router.post("/", response_model=TeamResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/", response_model=TeamRead, status_code=status.HTTP_201_CREATED)
 async def create_team(
-    team: TeamCreate,
+    payload: TeamCreate,
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user),
-) -> TeamResponse:
+) -> TeamRead:
     service = TeamService(session)
-    return await service.create(team, created_by=current_user.id)
+    return await service.create(payload, created_by=current_user.id)
 
 
-@router.get("/", response_model=list[TeamResponse])
-async def list_teams(
+@router.get("/", response_model=list[TeamWithRoleResponse])
+async def list_current_user_teams(
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user),
-) -> list[TeamResponse]:
-    service = TeamService(session)
-    return await service.list_all()
+) -> list[TeamWithRoleResponse]:
+    result = await session.execute(
+        select(Team, TeamMembership)
+        .join(TeamMembership, Team.id == TeamMembership.team_id)
+        .where(TeamMembership.user_id == current_user.id)
+    )
+    rows = result.all()
+    return [
+        TeamWithRoleResponse(
+            id=team.id,
+            name=team.name,
+            description=team.description,
+            user_role=membership.role,
+        )
+        for team, membership in rows
+    ]
 
 
-@router.get("/{team_id}", response_model=TeamResponse)
+@router.get("/{team_id}", response_model=TeamRead)
 async def get_team(
     team_id: int,
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user),
-) -> TeamResponse:
+) -> TeamRead:
     service = TeamService(session)
     team = await service.get(team_id)
     if not team:
         raise NotFoundError("Team not found")
-    return TeamResponse.model_validate(team)
+    return TeamRead.model_validate(team)
 
 
-@router.patch("/{team_id}", response_model=TeamResponse)
+@router.patch("/{team_id}", response_model=TeamRead)
 async def update_team(
     team_id: int,
     payload: TeamUpdate,
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user),
-) -> TeamResponse:
+) -> TeamRead:
     service = TeamService(session)
     team = await service.update(team_id, payload)
     if not team:
@@ -76,70 +82,3 @@ async def delete_team(
     ok = await service.delete(team_id)
     if not ok:
         raise NotFoundError("Team not found")
-
-
-@router.post(
-    "/{team_id}/invite",
-    response_model=MemberResponse,
-    status_code=status.HTTP_201_CREATED,
-)
-async def invite_member(
-    team_id: int,
-    invite: InviteRequest,
-    session: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_user),
-    admin: bool = Depends(check_team_admin),
-) -> MemberResponse:
-    service = TeamService(session)
-    return await service.invite_member(team_id, invite.email, invite.role)
-
-
-@router.get("/{team_id}/members", response_model=list[MemberResponse])
-async def list_members(
-    team_id: int,
-    session: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_user),
-    membership: TeamMembership = Depends(check_team_membership),
-) -> list[MemberResponse]:
-    service = TeamService(session)
-    return await service.list_members(team_id)
-
-
-@router.patch("/{team_id}/members/{user_id}", response_model=MemberResponse)
-async def update_member_role(
-    team_id: int,
-    user_id: int,
-    update: MemberUpdate,
-    session: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_user),
-    admin: bool = Depends(check_team_admin),
-) -> MemberResponse:
-    service = TeamService(session)
-    return await service.update_member_role(team_id, user_id, update.role)
-
-
-@router.delete("/{team_id}/members/{user_id}")
-async def remove_member(
-    team_id: int,
-    user_id: int,
-    session: AsyncSession = Depends(get_session),
-    current_user: User = Depends(get_current_user),
-    admin: bool = Depends(check_team_admin),
-) -> dict:
-    if user_id == current_user.id:
-        result = await session.execute(
-            select(TeamMembership).where(
-                TeamMembership.team_id == team_id,
-                TeamMembership.role == TeamRole.admin,
-            )
-        )
-        admin_memberships = result.scalars().all()
-        if len(admin_memberships) == 1:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Cannot remove yourself as the only admin",
-            )
-
-    service = TeamService(session)
-    await service.remove_member(team_id, user_id)
-    return {"detail": "Member removed"}
