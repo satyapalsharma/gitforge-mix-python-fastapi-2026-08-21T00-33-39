@@ -42,8 +42,8 @@ async def get_current_user(
 
 async def check_team_membership(
     team_id: int,
-    session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
 ) -> TeamMembership:
     result = await session.execute(
         select(TeamMembership).where(
@@ -52,6 +52,9 @@ async def check_team_membership(
         )
     )
     membership = result.scalar_one_or_none()
-    if membership is None:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not a team member")
+    if not membership:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You are not a member of this team",
+        )
     return membership
