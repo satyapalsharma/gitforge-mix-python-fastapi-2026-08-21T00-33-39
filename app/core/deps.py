@@ -10,7 +10,7 @@ from app.config import settings
 from app.core.errors import UnauthorizedError
 from app.core.security import decode_access_token
 from app.db.session import get_session
-from app.models.team import TeamMembership
+from app.models.team_membership import TeamMembership
 from app.models.user import User
 
 
@@ -42,8 +42,8 @@ async def get_current_user(
 
 async def check_team_membership(
     team_id: int,
-    current_user: User = Depends(get_current_user),
-    session: AsyncSession = Depends(get_session),
+    session: Annotated[AsyncSession, Depends(get_session)],
+    current_user: Annotated[User, Depends(get_current_user)],
 ) -> TeamMembership:
     result = await session.execute(
         select(TeamMembership).where(
@@ -55,6 +55,6 @@ async def check_team_membership(
     if not membership:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="You are not a member of this team",
+            detail="Not a team member",
         )
     return membership

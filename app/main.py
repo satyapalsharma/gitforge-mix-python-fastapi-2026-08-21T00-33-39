@@ -17,7 +17,7 @@ class Base(DeclarativeBase):
 async def lifespan(app: FastAPI):
     # Create tables on startup for zero-config SQLite usage
     from app.db.session import engine
-    from app.models import user, team, sprint, task  # noqa: F401 ensure models are imported
+    from app.models import user, team, team_membership, sprint, task  # noqa: F401 ensure models are imported
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     yield
