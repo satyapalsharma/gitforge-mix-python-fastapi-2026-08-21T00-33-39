@@ -10,7 +10,7 @@ from sqlalchemy.orm import DeclarativeBase
 from app.config import settings
 from app.db.session import get_session
 from app.main import app
-from app.models import user, team, sprint, task  # noqa: F401
+from app.models import user, team, team_member, sprint, task  # noqa: F401
 
 
 class Base(DeclarativeBase):
@@ -25,7 +25,7 @@ def event_loop():
 
 
 @pytest_asyncio.fixture(scope="session")
-def anyio_backend():
+async def anyio_backend():
     return "asyncio"
 
 
