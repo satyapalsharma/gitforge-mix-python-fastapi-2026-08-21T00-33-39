@@ -1,7 +1,9 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.errors import ForbiddenError, NotFoundError
 from app.core.logger import log_event
+from app.models.team import TeamMembership
 from app.models.task import Task
 from app.models.team import TeamMembership
 from app.schemas.task import TaskCreate, TaskResponse, TaskUpdate
@@ -78,3 +80,28 @@ class TaskService:
         await self.session.commit()
         log_event("task_deleted", task_id=task_id)
         return True
+
+    async def update_status(self, task_id: int, status: str, user_id: int) -> TaskRead | None:
+        task = await self.get(task_id)
+        if not task:
+            return None
+
+        is_assignee = task.assignee_id == user_id
+
+        result = await self.session.execute(
+            select(TeamMembership).where(
+                TeamMembership.team_id == task.team_id,
+                TeamMembership.user_id == user_id,
+                TeamMembership.role == "admin",
+            )
+        )
+        is_team_admin = result.scalar_one_or_none() is not None
+
+        if not is_assignee and not is_team_admin:
+            raise ForbiddenError("You are not authorized to update this task's status")
+
+        task.status = status
+        await self.session.commit()
+        await self.session.refresh(task)
+        log_event("task_status_updated", task_id=task.id, status=status)
+        return TaskRead.model_validate(task)
