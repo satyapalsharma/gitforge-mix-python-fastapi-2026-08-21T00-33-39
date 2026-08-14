@@ -1,13 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from app.core.deps import get_current_user
 from app.core.errors import NotFoundError
 from app.db.session import get_session
 from app.models.sprint import Sprint
-from app models.task import Task
+from app.models.task import Task
 from app.models.team_member import TeamMember
 from app.models.user import User
 from app.schemas.sprint import SprintCreate, SprintRead, SprintSummary, SprintUpdate
