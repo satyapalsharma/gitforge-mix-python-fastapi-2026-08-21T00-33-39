@@ -28,3 +28,7 @@ class SprintRead(SprintBase):
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class SprintTaskUpdate(BaseModel):
+    task_ids: list[int]
