@@ -28,3 +28,11 @@ class SprintRead(SprintBase):
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class SprintSummary(BaseModel):
+    sprint_id: int
+    total_tasks: int
+    completed_count: int
+    in_progress_count: int
+    completion_percentage: float
