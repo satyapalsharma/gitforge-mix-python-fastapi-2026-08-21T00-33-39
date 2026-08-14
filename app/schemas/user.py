@@ -1,5 +1,5 @@
 from datetime import datetime
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, field_validator
 
 from app.models.user import Role
 
@@ -7,7 +7,7 @@ from app.models.user import Role
 class UserBase(BaseModel):
     email: EmailStr
     full_name: str
-    role: Role = Role.viewer
+    role: Role = Role.member
     is_active: bool = True
 
 
@@ -20,6 +20,18 @@ class UserUpdate(BaseModel):
     full_name: str | None = None
     role: Role | None = None
     is_active: bool | None = None
+
+
+class UserRoleUpdate(BaseModel):
+    role: str
+
+    @field_validator("role")
+    @classmethod
+    def validate_role(cls, value: str) -> str:
+        allowed = ["admin", "super_admin", "member"]
+        if value not in allowed:
+            raise ValueError(f"Role must be one of {allowed}")
+        return value
 
 
 class UserRead(UserBase):
