@@ -30,5 +30,9 @@ class SprintRead(SprintBase):
     model_config = {"from_attributes": True}
 
 
-class SprintTaskUpdate(BaseModel):
-    task_ids: list[int]
+class SprintSummary(BaseModel):
+    sprint_id: int
+    total_tasks: int
+    completed_count: int
+    in_progress_count: int
+    completion_percentage: float
