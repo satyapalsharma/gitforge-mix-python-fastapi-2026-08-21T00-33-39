@@ -27,7 +27,7 @@ app = FastAPI(title="Team Task & Sprint Management API", lifespan=lifespan)
 
 app.include_router(auth.router, prefix=settings.API_V1_PREFIX)
 app.include_router(teams.router, prefix=settings.API_V1_PREFIX)
-app.include_router(sprints.router, prefix=settings.API_V1_PREFIX)
+app.include_router(sprints.router, prefix=f"{settings.API_V1_PREFIX}/teams/{{team_id}}")
 app.include_router(tasks.router, prefix=settings.API_V1_PREFIX)
 
 

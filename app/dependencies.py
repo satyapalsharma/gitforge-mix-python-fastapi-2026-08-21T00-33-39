@@ -1,6 +1,6 @@
 from typing import Annotated, Any, Callable
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -27,3 +27,24 @@ async def check_team_permission(team_id: int, user: User, db: AsyncSession) -> b
         )
     )
     return result.scalar_one_or_none() is not None
+
+
+async def check_team_admin(
+    team_id: int,
+    session: Annotated[AsyncSession, Depends(get_session)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> bool:
+    result = await session.execute(
+        select(TeamMembership).where(
+            TeamMembership.team_id == team_id,
+            TeamMembership.user_id == current_user.id,
+            TeamMembership.role == "admin",
+        )
+    )
+    is_admin = result.scalar_one_or_none() is not None
+    if not is_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Team admin access required",
+        )
+    return True
