@@ -1,8 +1,9 @@
 from datetime import date, datetime
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel
 
 
 class SprintBase(BaseModel):
+    team_id: int
     name: str
     goal: str | None = None
     start_date: date
@@ -11,12 +12,7 @@ class SprintBase(BaseModel):
 
 
 class SprintCreate(SprintBase):
-    @field_validator("end_date")
-    @classmethod
-    def end_date_not_before_start_date(cls, v: date, info) -> date:
-        if "start_date" in info.data and v < info.data["start_date"]:
-            raise ValueError("end_date must be after or equal to start_date")
-        return v
+    pass
 
 
 class SprintUpdate(BaseModel):
@@ -29,17 +25,10 @@ class SprintUpdate(BaseModel):
 
 class SprintRead(SprintBase):
     id: int
-    team_id: int
     created_at: datetime
 
     model_config = {"from_attributes": True}
 
 
-class SprintResponse(BaseModel):
-    id: int
-    name: str
-    start_date: date
-    end_date: date
-    team_id: int
-
-    model_config = {"from_attributes": True}
+class SprintTaskUpdate(BaseModel):
+    task_ids: list[int]
