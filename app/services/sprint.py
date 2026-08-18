@@ -25,7 +25,9 @@ class SprintService:
 
     async def list_by_team(self, team_id: int) -> list[SprintRead]:
         result = await self.session.execute(
-            select(Sprint).where(Sprint.team_id == team_id)
+            select(Sprint)
+            .where(Sprint.team_id == team_id)
+            .order_by(Sprint.start_date)
         )
         sprints = result.scalars().all()
         return [SprintRead.model_validate(s) for s in sprints]
