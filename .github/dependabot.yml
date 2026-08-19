@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    allow:
+      - dependency-type: direct
+    labels:
+      - "dependencies"
+      - "pip"
+    commit-message:
+      prefix: "pip"
+      prefix-development: "pip (dev)"
+      include: "scope"
