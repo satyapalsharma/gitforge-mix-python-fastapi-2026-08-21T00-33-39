@@ -1,8 +1,16 @@
 from datetime import datetime, timezone
+from enum import Enum
+
 from sqlalchemy import String, Boolean
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+
+
+class Role(str, Enum):
+    admin = "admin"
+    super_admin = "super_admin"
+    member = "member"
 
 
 class User(Base):
