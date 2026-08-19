@@ -1,0 +1,19 @@
+# Default owners for everything
+* @your-org/maintainers
+
+# Source code ownership
+/app/ @your-org/maintainers
+/app/routers/ @your-org/maintainers
+/app/services/ @your-org/maintainers
+/app/models/ @your-org/maintainers
+/app/schemas/ @your-org/maintainers
+/app/core/ @your-org/maintainers
+/app/db/ @your-org/maintainers
+
+# Configuration
+/app/config.py @your-org/maintainers
+/app/main.py @your-org/maintainers
+/app/dependencies.py @your-org/maintainers
+
+# Tests
+/tests/ @your-org/maintainers
