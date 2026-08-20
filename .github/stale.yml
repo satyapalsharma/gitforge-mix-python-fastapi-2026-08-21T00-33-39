@@ -1,0 +1,51 @@
+# Configuration for probot-stale
+# https://github.com/probot/stale
+
+# Number of days of inactivity before an issue or pull request becomes stale
+daysUntilStale: 60
+
+# Number of days of inactivity before a stale issue or pull request is closed
+# Set to false to disable auto-closing
+daysUntilClose: 7
+
+# Issues or pull requests with these labels will never be considered stale
+# Useful for pinned issues, security advisories, etc.
+exemptLabels:
+  - pinned
+  - security
+
+# Label to use when marking as stale
+staleLabel: stale
+
+# Comment to post when marking as stale. Use {} to include the issue/pull request number
+markComment: >
+  This issue has been automatically marked as stale because it has not had
+  recent activity. It will be closed in 7 days if no further activity occurs.
+  Thank you for your contributions.
+
+# Comment to post when closing a stale issue or pull request
+closeComment: >
+  Closing this issue due to inactivity. If this is still relevant, please
+  reopen it or create a new issue with updated details.
+
+# Limit the number of actions per hour (0 means unlimited)
+operationsPerRun: 30
+
+# Limit to only issues or pull requests (both by default)
+# only: issues
+# only: pulls
+
+# Mark stale pull requests as well
+stalePrLabel: stale
+
+# Comment to post when marking a pull request as stale
+markPrComment: >
+  This pull request has been automatically marked as stale because it has not had
+  recent activity. It will be closed in 7 days if no further activity occurs.
+  Thank you for your contributions.
+
+# Comment to post when closing a stale pull request
+closePrComment: >
+  Closing this pull request due to inactivity. If this is still relevant, please
+  reopen it or continue the discussion.
+
