@@ -1,0 +1,35 @@
+# Set default behavior to automatically normalize line endings.
+* text=auto eol=lf
+
+# Source code
+*.py    text eol=lf linguist-language=Python
+
+# Documentation
+*.md    text eol=lf linguist-documentation
+*.rst   text eol=lf linguist-documentation
+*.txt   text eol=lf
+
+# Configuration
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.json  text eol=lf
+*.toml  text eol=lf
+*.cfg   text eol=lf
+*.ini   text eol=lf
+*.env*  text eol=lf
+
+# SQL
+*.sql   text eol=lf linguist-language=SQL
+
+# Docker
+Dockerfile text eol=lf
+.dockerignore text eol=lf
+
+# Shell
+*.sh    text eol=lf
+*.bash  text eol=lf
+
+# Git
+.gitattributes text eol=lf
+.gitignore     text eol=lf
+
