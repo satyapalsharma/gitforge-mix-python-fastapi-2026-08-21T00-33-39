@@ -66,3 +66,6 @@ $RECYCLE.BIN/
 
 # Logs
 *.log
+.output/
+out/
+coverage/
