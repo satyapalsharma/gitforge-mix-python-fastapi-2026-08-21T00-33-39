@@ -1,16 +1,5 @@
+# Dependencies
 node_modules/
-.next/
-.nuxt/
-.output/
-out/
-dist/
-build/
-coverage/
-.turbo/
-.vercel/
-.svelte-kit/
-.cache/
-.parcel-cache/
 .venv/
 venv/
 __pycache__/
@@ -23,6 +12,22 @@ __pycache__/
 .tox/
 htmlcov/
 .hypothesis/
+pip-wheel-metadata/
+*.manifest
+*.spec
+
+# Build artifacts
+dist/
+build/
+.out/
+.next/
+.nuxt/
+.turbo/
+.vercel/
+.svelte-kit/
+.cache/
+.parcel-cache/
+.gradle/
 target/
 **/*.rs.bk
 *.pdb
@@ -32,16 +37,32 @@ vendor/
 *.so
 *.dylib
 *.test
-.gradle/
+
+# IDE / Editor
 .idea/
 .vscode/
-*.log
+*.code-workspace
+*.swp
+*~
+
+# OS files
 .DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Environment / Secrets
 .env
 .env.*
 !.env.example
 *.pem
 *.key
+
+# Git
 .gitforge_*.msg
 .gitforge_*.tmp
 .git-askpass
+
+# Logs
+*.log

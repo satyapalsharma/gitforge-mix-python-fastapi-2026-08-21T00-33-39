@@ -1,0 +1,43 @@
+# Git
+.git
+.gitignore
+
+# Dependencies
+node_modules
+.venv
+venv
+__pycache__
+
+# Build artifacts
+dist
+build
+.next
+.nuxt
+.out
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Tests / Coverage
+coverage
+htmlcov
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.hypothesis
+
+# IDE
+.vscode
+.idea
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+*.log
+*.pyc
+*.pyo
+*.egg-info
