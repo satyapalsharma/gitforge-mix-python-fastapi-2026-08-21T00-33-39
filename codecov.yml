@@ -1,0 +1,53 @@
+# Codecov configuration
+# https://docs.codecov.com/docs/codecov-yaml
+
+coverage:
+  status:
+    project:
+      default:
+        target: 1%
+        threshold: 1%
+        informational: false
+    patch:
+      default:
+        target: 5%
+        threshold: 5%
+        informational: false
+
+# Paths to ignore from coverage calculations
+ignore:
+  - tests/**
+  - "*/tests/**"
+  - "**/test_*.py"
+  - "**/*_test.py"
+  - "**/conftest.py"
+  - .venv/**
+  - venv/**
+  - build/**
+  - dist/**
+  - "**/__pycache__/**"
+  - "**/*.pyc"
+  - migrations/**
+  - alembic/**
+  - .github/**
+  - docs/**
+  - "**/config*.py"
+
+# Flag configurations (optional, useful if you have multiple components)
+# flags:
+#   backend:
+#     paths:
+#       - app/**
+#     carryforward: true
+
+# Fixes for common coverage reporting issues
+fixes:
+  - "app/::app/"
+  - "tests/::tests/"
+
+# Disable coverage for specific files
+# coverage:
+#   status:
+#     project: off
+#     patch: off
+
